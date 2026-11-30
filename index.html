@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roshan PCB Works</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one long board. Sticky bar, trace-art hero, 2x2 featured cards whose
+   pictures flip between 3D / copper / schematic, filterable grid, about, contact pads. */
+:root{
+  --mask:#0a2a20;      /* solder mask */
+  --mask-2:#0f3a2c;    /* raised panels */
+  --mask-3:#16503c;    /* stage highlight */
+  --bar:#082219;
+  --copper:#d9b45f;    /* ENIG gold */
+  --copper-dim:#8d7842;
+  --silk:#e9f0e5;      /* silkscreen */
+  --silk-dim:#a3bcae;
+  --line:rgba(217,180,95,.22);
+  --grid:rgba(233,240,229,.05);
+  --pulse:#8dffc9;
+  --display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--mask);color:var(--silk);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+[hidden]{display:none!important}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:30}
+.wrap{max-width:1200px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bar);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-block:10px}
+.brand{font:700 1rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:12px;height:12px;border-radius:50%;border:2px solid var(--copper);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--mask)}
+.top nav{display:flex;gap:4px 20px;flex-wrap:wrap}
+.top nav a{font:500 .72rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--silk-dim);padding:10px 0}
+.top nav a:hover{color:var(--copper)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 75% 0%,#144636 0%,transparent 60%)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+  -webkit-mask-image:linear-gradient(#000 62%,transparent),linear-gradient(90deg,rgba(0,0,0,.32),rgba(0,0,0,.32) 36%,#000 60%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(#000 62%,transparent),linear-gradient(90deg,rgba(0,0,0,.32),rgba(0,0,0,.32) 36%,#000 60%);mask-composite:intersect}
+@media (max-width:900px){.hero canvas{-webkit-mask-image:linear-gradient(rgba(0,0,0,.4),#000 55%,transparent);mask-image:linear-gradient(rgba(0,0,0,.4),#000 55%,transparent)}}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(44px,7vw,88px) clamp(40px,6vw,72px);pointer-events:none}
+@media (max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero .wrap>*{pointer-events:auto}
+.eyebrow{font:500 .74rem/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--copper);margin:0 0 14px}
+h1{font:700 clamp(2.2rem,6.4vw,4.4rem)/1.02 var(--display);letter-spacing:-.01em;margin:0 0 20px;max-width:15ch;text-wrap:balance}
+.lede{max-width:58ch;color:var(--silk-dim);font-size:1.06rem;margin:0 0 28px}
+.lede b{color:var(--silk);font-weight:500}
+.hero-row{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--copper);border-radius:3px;background:transparent;color:var(--copper);font:500 .78rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--copper);color:#1a1405}
+.btn.solid{background:var(--copper);color:#1a1405}
+.btn.solid:hover{background:var(--silk);border-color:var(--silk)}
+.stats{display:flex;gap:10px 26px;flex-wrap:wrap;font:400 .8rem/1.3 var(--mono);color:var(--silk-dim);letter-spacing:.04em}
+.stats b{color:var(--silk);font-weight:500;font-size:1.15rem;margin-right:6px;font-family:var(--display)}
+
+/* hero showcase: the four featured boards orbit in a ring */
+.showcase{position:relative;width:100%;max-width:580px;justify-self:end;user-select:none;-webkit-user-select:none}
+@media (max-width:900px){.showcase{justify-self:center;max-width:500px;margin-top:8px}}
+.sc{position:relative;width:100%;aspect-ratio:1/.86;touch-action:pan-y;cursor:grab;overflow:visible}
+.sc.drag{cursor:grabbing}
+.sc::before{content:"";position:absolute;left:0;right:0;top:4%;bottom:4%;border-radius:50%;background:radial-gradient(ellipse,rgba(141,255,201,.22),rgba(217,180,95,.07) 55%,transparent 72%);pointer-events:none}
+.orbit{position:absolute;left:50%;top:47%;width:70%;height:30%;transform:translate(-50%,-50%);border:1px dashed rgba(217,180,95,.5);border-radius:50%;pointer-events:none}
+.orbit.o2{width:92%;height:42%;border-color:rgba(217,180,95,.16)}
+.dot{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--copper);box-shadow:0 0 16px 3px var(--copper);pointer-events:none}
+.b{position:absolute;left:0;top:0;display:block;padding:0;border:0;background:none;color:inherit;cursor:pointer;will-change:transform,opacity;opacity:0}
+.bi{display:block;width:100%;height:auto;filter:drop-shadow(0 24px 24px rgba(0,0,0,.55));pointer-events:none;-webkit-user-drag:none}
+.cap{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+.capt{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:5px;text-align:center}
+.capk{font:500 .64rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--copper)}
+.capt strong{font:600 1.05rem/1.2 var(--display)}
+.arr{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:rgba(6,26,19,.6);color:var(--silk);font-size:1.5rem;line-height:1;cursor:pointer}
+.arr:hover{border-color:var(--copper);color:var(--copper)}
+@media (max-width:520px){.cap .btn{flex:1 0 100%;justify-content:center}}
+
+/* sections */
+section{position:relative;padding-block:clamp(44px,7vw,84px)}
+/* a trace along the top of every section, with a signal passing through */
+section::before{content:"";position:absolute;top:-1px;left:0;right:0;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--pulse),transparent) no-repeat,linear-gradient(90deg,transparent,var(--line) 12%,var(--line) 88%,transparent);
+  background-size:220px 100%,100% 100%;background-position:-220px 0,0 0;animation:sweep 7s cubic-bezier(.45,0,.3,1) infinite}
+section:nth-of-type(2n)::before{animation-delay:-3.5s}
+@keyframes sweep{to{background-position:calc(100% + 220px) 0,0 0}}
+.sec-h{margin:0 0 28px;max-width:62ch}
+h2{font:700 clamp(1.6rem,3.6vw,2.4rem)/1.1 var(--display);margin:0 0 10px;text-wrap:balance}
+.sec-h p{margin:0;color:var(--silk-dim)}
+.band{background:var(--bar);border-bottom:1px solid var(--line)}
+
+/* featured */
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media (max-width:900px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.feat{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--mask-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.feat:hover{border-color:var(--copper);box-shadow:0 0 0 1px rgba(217,180,95,.25),0 18px 40px -18px rgba(0,0,0,.7)}
+.stage{position:relative;display:block;width:100%;aspect-ratio:4/3;margin:0;padding:0;border:0;cursor:zoom-in;overflow:hidden;color:inherit;
+  background:radial-gradient(ellipse at 50% 38%,var(--mask-3) 0%,#0d3326 55%,#092118 100%)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.hole{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid var(--copper-dim);background:#061a13;z-index:2;pointer-events:none}
+.hole.a{left:10px;top:10px}.hole.b{right:10px;top:10px}
+.views{position:absolute;inset:0;perspective:1200px}
+.v{position:absolute;left:5%;top:7%;width:90%;height:86%;object-fit:contain;opacity:0;transform:rotateY(90deg);
+  transition:transform .65s cubic-bezier(.2,.7,.2,1),opacity .45s ease;backface-visibility:hidden}
+.v.on{opacity:1;transform:none}
+.v.prev{transform:rotateY(-90deg)}
+.v.cut{filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+.hint{position:absolute;right:12px;bottom:10px;z-index:2;font:500 .66rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--silk);background:rgba(6,26,19,.8);border:1px solid var(--line);padding:6px 8px;border-radius:3px;opacity:0;transition:opacity .2s}
+.stage:hover .hint,.stage:focus-visible .hint{opacity:1}
+.tabs{display:flex;flex-wrap:wrap;border-block:1px solid var(--line);background:rgba(0,0,0,.2)}
+.tab{position:relative;flex:1 1 auto;min-height:44px;padding:0 6px;border:0;background:none;cursor:pointer;color:var(--silk-dim);font:500 .68rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.tab:hover,.tab[aria-selected=true]{color:var(--silk)}
+.tab:focus-visible{outline-offset:-3px}
+.tab::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--copper)}
+.tab[aria-selected=true]::after{animation:fill var(--dur,3.8s) linear forwards}
+@keyframes fill{to{width:100%}}
+.paused .tab::after{animation-play-state:paused}
+.static .tab[aria-selected=true]::after{animation:none;width:100%}
+.fbody{padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.fbody h3{font:600 1.45rem/1.15 var(--display);margin:0}
+.fbody p{margin:0;color:var(--silk-dim);max-width:60ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.tags li{font:400 .72rem/1 var(--mono);letter-spacing:.04em;color:var(--silk);border:1px solid var(--line);border-radius:3px;padding:6px 8px}
+.fbody .btns{margin-top:auto;padding-top:4px}
+
+/* a signal that runs around a card's edge on hover */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.feat::before,.pcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:6;opacity:0;transition:opacity .25s;
+  background:conic-gradient(from var(--a),transparent 0 72%,rgba(141,255,201,.15) 78%,var(--pulse) 93%,#fff 97%,transparent 99%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.feat:hover::before,.feat:focus-within::before,.pcard:hover::before,.pcard:focus-visible::before{opacity:1;animation:runA 2.6s linear infinite}
+@keyframes runA{to{--a:360deg}}
+.sc::before{animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.65;transform:scale(1.04)}}
+.fx{margin-left:6px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:16px;background:none;color:var(--silk-dim);cursor:pointer;font:500 .66rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.fx:hover{color:var(--copper);border-color:var(--copper-dim)}
+.fx[aria-pressed=true]{color:var(--pulse);border-color:rgba(141,255,201,.4)}
+html[data-fx="off"] section::before,html[data-fx="off"] .sc::before,html[data-fx="off"] .feat::before,html[data-fx="off"] .pcard::before{animation:none}
+html[data-fx="off"] .tab[aria-selected=true]::after{animation:none;width:100%}
+html[data-fx="off"] .v,html[data-fx="off"] .v.prev{transition:opacity .2s}
+
+/* grid */
+.tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:none;color:var(--silk-dim);cursor:pointer;font:500 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.chip:hover{color:var(--silk);border-color:var(--copper-dim)}
+.chip[aria-pressed=true]{background:var(--copper);border-color:var(--copper);color:#1a1405}
+.chip span{opacity:.7;margin-left:6px}
+.search{min-height:40px;width:min(100%,260px);padding:0 12px;border:1px solid var(--line);border-radius:3px;background:rgba(0,0,0,.25);color:var(--silk);font:400 .85rem/1 var(--mono)}
+.search::placeholder{color:var(--silk-dim)}
+.count{font:400 .75rem/1 var(--mono);color:var(--silk-dim);margin:0 0 14px;letter-spacing:.04em}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.pcard{position:relative;display:flex;flex-direction:column;min-width:0;text-align:left;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--mask-2);color:inherit;cursor:pointer;overflow:hidden;transition:border-color .2s,transform .2s}
+.pcard:hover{border-color:var(--copper);transform:translateY(-2px)}
+.thumb{position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 40%,#154333,#0b2a20)}
+.thumb::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.thumb img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;opacity:0;transition:opacity .35s}
+.thumb img.on{opacity:1}
+.thumb img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.slot{position:relative;display:grid;justify-items:center;gap:6px;color:var(--copper-dim)}
+.slot svg{width:96px;height:auto}
+.slot small{font:400 .62rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--silk-dim)}
+.pmeta{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.pcard{text-decoration:none}
+.pmeta h4{font:600 1rem/1.2 var(--display);margin:0;overflow-wrap:anywhere}
+.pmeta p{margin:0;font-size:.82rem;line-height:1.45;color:var(--silk-dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pmeta .go{margin-top:auto;padding-top:4px;font:500 .66rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--copper)}
+.pcard:hover .go{text-decoration:underline}
+.pmeta span{font:400 .68rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--copper)}
+.empty{padding:40px 0;color:var(--silk-dim);font:400 .9rem/1.4 var(--mono)}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media (max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
+.about p{margin:0 0 16px;max-width:60ch;color:var(--silk-dim)}
+.about p:first-of-type{color:var(--silk);font-size:1.12rem}
+.notes{margin:0;border:1px solid var(--line);border-radius:5px;background:var(--mask-2);padding:6px 20px}
+.notes div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.notes div:last-child{border-bottom:0}
+.notes dt{font:500 .68rem/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--copper)}
+.notes dd{margin:0}
+
+/* contact */
+.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.pad{position:relative;display:block;min-width:0;padding:16px 16px 16px 48px;border:1px solid var(--line);border-radius:5px;background:var(--mask-2);text-decoration:none;color:inherit}
+.pad::before{content:"";position:absolute;left:16px;top:18px;width:18px;height:18px;border-radius:50%;border:3px solid var(--copper);background:#061a13}
+a.pad:hover{border-color:var(--copper)}
+a.pad:hover::before{background:var(--copper)}
+.pad .k{display:block;font:500 .68rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--copper);margin-bottom:8px}
+.pad .val{display:block;overflow-wrap:anywhere;font-size:.98rem}
+.pad .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.mini{min-height:36px;padding:0 12px;border:1px solid var(--copper-dim);border-radius:3px;background:none;color:var(--copper);cursor:pointer;font:500 .68rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center}
+.mini:hover{background:var(--copper);color:#1a1405}
+.foot{padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font:400 .74rem/1.6 var(--mono);color:var(--silk-dim);letter-spacing:.04em}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+
+/* dialog */
+dialog{border:1px solid var(--copper-dim);border-radius:8px;background:var(--mask);color:var(--silk);padding:0;width:min(1080px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
+dialog::backdrop{background:rgba(2,12,9,.8)}
+.dhead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:18px 20px 14px}
+.dhead h3{font:700 clamp(1.3rem,3vw,1.9rem)/1.1 var(--display);margin:0}
+.dhead .eyebrow{margin-bottom:8px}
+.x{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:3px;background:none;color:var(--silk);font-size:1.5rem;line-height:1;cursor:pointer}
+.x:hover{border-color:var(--copper);color:var(--copper)}
+#dlgStage .stage{aspect-ratio:16/10;cursor:default}
+#dlgStage .stage .hint{display:none}
+.dbody{padding:20px;display:grid;gap:14px}
+.dbody p{margin:0;color:var(--silk-dim);max-width:70ch}
+.dmeta{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0;font:400 .78rem/1.5 var(--mono);color:var(--silk-dim)}
+.dmeta b{color:var(--silk);font-weight:500}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:var(--copper);color:#1a1405;font:500 .78rem/1 var(--mono);letter-spacing:.06em;padding:12px 16px;border-radius:3px;transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .v,.v.prev{transform:none;transition:opacity .2s}
+  .tab[aria-selected=true]::after{animation:none;width:100%}
+  .pcard:hover{transform:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fp" viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="36" y="22" width="48" height="46" rx="3"/>
+    <circle cx="44" cy="30" r="2.5" fill="currentColor" stroke="none"/>
+    <path d="M44 22v-10M52 22v-10M60 22v-10M68 22v-10M76 22v-10M44 68v10M52 68v10M60 68v10M68 68v10M76 68v10M36 32H24M36 40H24M36 48H24M36 56H24M84 32h12M84 40h12M84 48h12M84 56h12"/>
+    <path d="M24 32l-8 8v22M96 56l8-8V28" stroke-dasharray="3 5"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>Roshan PCB Works</a>
+    <nav aria-label="Sections">
+      <a href="#featured">Featured</a>
+      <a href="#more">All boards</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button class="fx" id="fxBtn" type="button" aria-pressed="true" title="Switch the moving effects on or off">Motion: On</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <canvas id="traces" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="hero-text">
+      <p class="eyebrow">KiCad portfolio · Kathmandu, Nepal</p>
+      <h1>PCB designs, from schematic to 3D render.</h1>
+      <p class="lede">I'm <b>Rudra Khatri</b>, an electronics engineering student. Roshan PCB Works is my collection of boards: power supplies, motor drivers, microcontroller boards and radio circuits, all drawn in KiCad.</p>
+      <div class="hero-row">
+        <div class="btns">
+          <a class="btn solid" href="#featured">See featured boards</a>
+          <a class="btn" href="#contact">Contact me</a>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      </div>
+      <div class="showcase" id="showcase" role="group" aria-label="The four featured boards"></div>
+    </div>
+  </div>
+
+  <section id="featured">
+    <div class="wrap">
+      <div class="sec-h">
+        <p class="eyebrow">Featured</p>
+        <h2>Four boards to start with</h2>
+        <p>Each picture flips through the 3D render, the copper layers and the schematic. Hover to pause, pick a view below it, or click the picture for a bigger look.</p>
+      </div>
+      <div class="fgrid" id="fgrid"></div>
+    </div>
+  </section>
+
+  <section id="more" class="band">
+    <div class="wrap">
+      <div class="sec-h">
+        <p class="eyebrow">Repository</p>
+        <h2>More boards</h2>
+        <p>Everything else from my KiCad repository. Click a board to open its project folder on GitHub.</p>
+      </div>
+      <div class="tools">
+        <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
+        <label for="q" class="eyebrow" style="margin:0;position:absolute;left:-9999px">Search projects</label>
+        <input id="q" class="search" type="search" placeholder="Search boards" autocomplete="off">
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div class="pgrid" id="pgrid"></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about">
+      <div>
+        <p class="eyebrow">About me</p>
+        <h2>Hi, I'm Rudra.</h2>
+        <p>I'm an electronics student from Kathmandu. I design printed circuit boards in KiCad and share them under the name Roshan PCB Works, from power supplies and motor drivers to microcontroller boards and radio circuits.</p>
+        <p>Some of my boards are original circuits and some are rebuilds of open reference designs, like the Arduino Uno R3 and the Waveshare 4G board. The schematics and board files are in my GitHub repository.</p>
+        <p>Outside PCB work I teach science, maths, computer and English at secondary level and train students in robotics. I have also done freelance graphic design, which is why I care how a board looks as well as how it works.</p>
+      </div>
+      <dl class="notes" aria-label="Background">
+        <div><dt>Field</dt><dd>Electronics, Communication &amp; Information Engineering (BEICE)</dd></div>
+        <div><dt>Campus</dt><dd>IOE Purwanchal Campus, Tribhuvan University</dd></div>
+        <div><dt>Tools</dt><dd>KiCad, ESP32, Arduino</dd></div>
+        <div><dt>Also</dt><dd>Robotics trainer · Home tutor · Graphic design</dd></div>
+        <div><dt>Based in</dt><dd>Kathmandu, Nepal</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="contact" class="band">
+    <div class="wrap">
+      <div class="sec-h">
+        <p class="eyebrow">Contact</p>
+        <h2>Let's talk about your board</h2>
+        <p>For internships, PCB work or questions about a design, write to me on any of these.</p>
+      </div>
+      <div class="pads">
+        <div class="pad">
+          <span class="k">Gmail</span>
+          <div class="row"><a class="val" id="mail" href="mailto:rudrakhatri456@gmail.com">rudrakhatri456@gmail.com</a><button class="mini" type="button" data-copy="mail">Copy</button></div>
+        </div>
+        <div class="pad">
+          <span class="k">WhatsApp</span>
+          <div class="row"><a class="val" id="wa" href="https://wa.me/9779824394019" target="_blank" rel="noopener">+977 9824394019</a><button class="mini" type="button" data-copy="wa">Copy</button></div>
+        </div>
+        <a class="pad" href="https://www.linkedin.com/in/rudra-khatri-64a25727b" target="_blank" rel="noopener"><span class="k">LinkedIn</span><span class="val">Rudra Khatri</span></a>
+        <a class="pad" href="https://github.com/Roshan-khatri78" target="_blank" rel="noopener"><span class="k">GitHub</span><span class="val">Roshan-khatri78</span></a>
+        <a class="pad" href="https://www.facebook.com/RoshanKhatri7.8" target="_blank" rel="noopener"><span class="k">Facebook</span><span class="val">RoshanKhatri7.8</span></a>
+        <a class="pad" href="https://www.instagram.com/itz_roshan007" target="_blank" rel="noopener"><span class="k">Instagram</span><span class="val">@itz_roshan007</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Roshan PCB Works · Rudra Khatri · Kathmandu, Nepal</span>
+    <span>Designed with KiCad</span>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dhead">
+    <div><p class="eyebrow" id="dlgType"></p><h3 id="dlgTitle"></h3></div>
+    <button class="x" id="dlgClose" type="button" aria-label="Close details">×</button>
+  </div>
+  <div id="dlgStage"></div>
+  <div class="dbody">
+    <p id="dlgDesc"></p>
+    <ul class="tags" id="dlgTags"></ul>
+    <p class="dmeta" id="dlgMeta"></p>
+    <div class="btns"><a class="btn" id="dlgGh" href="#" target="_blank" rel="noopener">Open folder on GitHub ↗</a></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- DATA ---------- */
+const REPO='https://github.com/Roshan-khatri78/Electronics-Projects-KiCad-';
+const BRANCH='main';
+const folderURL=f=>f?`${REPO}/tree/${BRANCH}/${encodeURIComponent(f).replace(/%2F/g,'/')}`:REPO;
+const V=(k,src,cut)=>({k,src,cut:!!cut});
+const FEATURED=[
+ {id:'us',folder:'ultrasonic_cleaner',type:'Ultrasonic driver',title:'Ultrasonic Cleaner Driver',
+  desc:'A clock, a counter and a 555 timer step the output through five trimmer-set frequencies between 30 and 50 kHz. A divider and four transistors drive the piezo output. Powered from 12 to 15 V DC.',
+  tags:['Through-hole','2-layer','12–15 V DC','30–50 kHz sweep'],
+  views:[V('3D top','img/us-3d-top.webp',1),V('3D bottom','img/us-3d-bottom.webp',1),V('Top layer','img/us-pcb-front.webp'),V('Bottom layer','img/us-pcb-back.webp'),V('Silkscreen','img/us-pcb-silk.webp'),V('Schematic','img/us-sch.webp')]},
+ {id:'sim',folder:'4G-GPS-Tracker',type:'4G GPS tracker',title:'ESP32-S3-SIM7670X-4G',
+  desc:'A 4-layer 4G GPS tracker board, redrawn from the Waveshare ESP32-S3-SIM7670X-4G design. An ESP32-S3 and a SIM7670X modem with built-in GNSS, plus battery charging, a solar input, USB-C, SIM slot, microSD and three antenna connectors.',
+  tags:['4-layer','Design only','1000 pads','Waveshare reference'],
+  views:[V('3D front','img/sim-3d-back.webp',1),V('3D back','img/sim-3d-top.webp',1),V('Top layer','img/sim-l-red.webp'),V('Inner 1','img/sim-l-green.webp'),V('Inner 2','img/sim-l-orange.webp'),V('Bottom layer','img/sim-l-blue.webp'),V('Schematic','img/sim-sch.webp')]},
+ {id:'esp',folder:'ESP32-S3',type:'Dev board',title:'ESP32-S3 Development Board',
+  desc:'A breadboard-friendly ESP32-S3 board with two USB-C ports: one native USB, one through a CH343G USB-UART chip with auto-reset. It also has a 3.3 V regulator, BOOT and RST buttons, an RGB LED and two 22-pin headers.',
+  tags:['ESP32-S3-WROOM-1','2× USB-C','CH343G','WS2812B'],
+  views:[V('3D top','img/esp-3d-top.webp',1),V('3D back','img/esp-3d-back.webp',1),V('PCB','img/esp-pcb.webp'),V('Schematic','img/esp-sch.webp')]},
+ {id:'ard',folder:'Arduino R3',type:'Arduino clone',title:'Arduino Uno R3 Clone',
+  desc:'The Uno R3 redrawn in KiCad: an ATmega328P-PU with an ATmega16U2 for USB, a USB-B port, a DC jack, the standard shield headers and the ICSP pins. The silkscreen carries my name.',
+  tags:['ATmega328P-PU','ATmega16U2','Uno R3 shield pinout'],
+  views:[V('3D top','img/ard-3d-top.webp',1),V('3D bottom','img/ard-3d-bottom.webp',1),V('PCB','img/ard-pcb.webp'),V('Schematic','img/ard-sch.webp')]}
+];
+const CATS=['Power & batteries','Motor drivers & switching','Wireless, GNSS & radio','Microcontroller boards','Sensors, analog & basics'];
+const P=(name,folder,cat,blurb,tag)=>({name,folder,cat,blurb,tag:tag||'',views:[]});
+const ALL=[
+ P("3V to 40V DC Booster","3v to 40v DC booster",0,"Boost converter that steps 3 V up to as much as 40 V"),
+ P("60W SMPS","60w smps",0,"60 W switch-mode power supply"),
+ P("DC-DC Buck Converter","DC-DC Buck converter",0,"XL4015 step-down converter with constant-current / constant-voltage output"),
+ P("Battery Desulfator","Battery Desulfator circuit",0,"NE555 pulse generator driving an IRF244V MOSFET, for lead-acid batteries"),
+ P("Battery Powered Bench Power Supply","Battery powered bench power supply",0,"Bench power supply that runs from batteries"),
+ P("Li-ion 4S BMS","Li-ion 4S BMS",0,"Battery management board for a 4-cell Li-ion pack"),
+ P("TP4056 Module","tp4056 module",0,"TP4056 Li-ion battery charger module"),
+ P("Multi-rail PDB","multirail PDB",0,"24 V to 12 V, 5 V and 3.3 V buck cascade with a TI eFuse on each rail"),
+ P("YX850 Power Failure Switching Module","YX850 Power Failure Automatic Switching Module",0,"Automatic switch-over module for power failures"),
+ P("Mini Inverter","mini inverter",0,"DC to AC inverter using IR2153 half-bridge gate drive"),
+ P("Induction Heater","inductionheater",0,"High-frequency switching circuit that heats metal with a work coil"),
+ P("1-Channel Relay Driver","1channelrelay",1,"MMBT2222A switching a relay, with a flyback diode and a GND pour"),
+ P("3-Phase BLDC Motor Controller","3-Phase BLDC (Brushless DC) Motor Controller",1,"Hierarchical design with IR2104 gate drivers and a 3-phase MOSFET bridge"),
+ P("A4988 Stepper Motor Driver","A4988 Stepper Motor Driver",1,"Stepper motor driver board based on the A4988"),
+ P("L298 Motor Driver","L298 motor driver",1,"Dual H-bridge driver for two DC motors or one stepper motor"),
+ P("Dual VNH2SP30 Motor Driver","Dual VNH2SP30 Motor Driver Carrier MD03A",1,"Carrier board for the dual VNH2SP30 high-current motor driver"),
+ P("Solid-state Relay","Solid-state relay",1,"Solid-state relay circuit"),
+ P("Embedded GSM_GPS IoT Controller","Embedded GSM_GPS IoT Controller",2,"IoT controller board with GSM and GPS"),
+ P("GSM_GPS Embedded Development Board","GSM_GPS Embedded Development Board",2,"Development board with GSM and GPS"),
+ P("HC-06 Bluetooth Module","HC-06 BLUETOOTH\u00ae Module",2,"Breakout board for the HC-06 Bluetooth serial module"),
+ P("Digital Radio Receiver","microcontroller-controlled digital radio receiver",2,"Microcontroller-tuned FM/AM radio receiver"),
+ P("Portable FM Radio Receiver","portable FM radio receiver",2,"Battery-powered FM radio with an M6955 receiver IC and an Arduino Pro Mini"),
+ P("FMCW Radar","FMCW Radar",2,"FMCW radar board"),
+ P("Wake on LAN","Wake on LAN",2,"Wake-on-LAN board"),
+ P("STM32 Dev Board","STM32 DEV board",3,"STM32 board with reset, boot selection, crystal and programming header"),
+ P("ESP32 Demo Project","esp32 demo project",3,"ESP32 module board exploring power, GPIO and boot strapping pins"),
+ P("ESP32 Drone","esp32Drone",3,"ESP32 flight controller with IMU, ESC outputs and USB-C, 4 layers"),
+ P("Mini Drone","minidrone",3,"Small drone board"),
+ P("Raspberry Pi Pico","rasberry pi pico",3,"Raspberry Pi Pico board design"),
+ P("Raspberry Pi CM4 Carrier Board","Raspberry Pi Compute Module 4 Carrier Board",3,"Carrier board for the Raspberry Pi Compute Module 4"),
+ P("Milk-V Duo Module","Milk-V Duo Module",3,"Board design for the Milk-V Duo"),
+ P("LoFive","LoFive",3,"RISC-V board based on the open-source LoFive design"),
+ P("USB to UART Converter","USB2UART",3,"USB-serial bridge board for programming and debugging microcontrollers"),
+ P("ESP32 Oscilloscope and Function Generator","esp32 oscilloscope adn fucntion generator",4,"Signal acquisition and signal generation on one ESP32 board","Final year project"),
+ P("Air Quality Sensor Board","Air Quality Sensor Board",4,"Air quality sensor with an MCU and a Tag-Connect SWD footprint"),
+ P("DS3231 RTC Module","DS3231 RTC Module",4,"Real-time clock breakout with battery backup"),
+ P("SPO2 Pulse Oximeter","SPO2",4,"Red and IR LEDs with a photodetector for SpO2 and heart rate"),
+ P("VL53L0X ToF Distance Sensor","VL53L0X Time-of-Flight Distance Sensor",4,"Breakout for the VL53L0X time-of-flight sensor"),
+ P("LM386 Audio Amplifier","LM386 Based Audio Amplifier",4,"Small audio amplifier built around the LM386"),
+ P("Hearing Aid","hearingaid",4,"Hearing-aid amplifier with an electret mic, BC547 transistor stages and a 16 \u03a9 earpiece on 3 V"),
+ P("LED Flasher","LED flasher",4,"Astable multivibrator LED flasher"),
+ P("One Digit Up/Down Counter","one digit updown counter",4,"Up/down counter with a 7-segment display"),
+ P("Traffic Light Controller","Traffic light controller",4,"Traffic light controller circuit")
+];
+
+/* ---------- YOUR PICTURES ----------
+   1) Put the image files in the img/ folder. Use simple names with no spaces, like 60w-smps-pcb.png
+   2) Remove the // from the example line below and change it for your project.
+      The key is the project folder name exactly as on GitHub. Each picture is
+      ['tab name', 'img/file-name.png', true]  (use true only for a 3D picture with a clear background). */
+const IMAGES={
+  'hearingaid':[['3D top','img/hearingaid-3d.webp',true]],
+  'LoFive':[['3D top','img/lofive-3d.webp',true]],
+  'multirail PDB':[['3D top','img/multirail-pdb-3d.webp',true]],
+  'A4988 Stepper Motor Driver':[['3D top','img/a4988-3d.webp',true]],
+  'tp4056 module':[['3D top','img/tp4056-3d.webp',true]],
+  'VL53L0X Time-of-Flight Distance Sensor':[['3D top','img/vl53l0x-3d.webp',true]],
+  '60w smps':[['3D top','img/smps-60w-3d.webp',true]],
+  'Dual VNH2SP30 Motor Driver Carrier MD03A':[['3D top','img/vnh2sp30-3d.webp',true]],
+  'rasberry pi pico':[['3D top','img/pico-3d.webp',true]],
+  'Solid-state relay':[['3D top','img/ssr-3d.webp',true]],
+  'LM386 Based Audio Amplifier':[['3D top','img/lm386-3d.webp',true]],
+  'GSM_GPS Embedded Development Board':[['3D top','img/sim808-3d.webp',true]],
+  'Air Quality Sensor Board':[['3D top','img/airquality-3d.webp',true]],
+  'DS3231 RTC Module':[['3D top','img/ds3231-3d.webp',true]],
+  'DC-DC Buck converter':[['3D top','img/xl4015-3d.webp',true]],
+  '3-Phase BLDC (Brushless DC) Motor Controller':[['3D top','img/bldc-3d.webp',true]],
+  'esp32 oscilloscope adn fucntion generator':[['3D top','img/esp32-scope-3d.webp',true]],
+  'esp32Drone':[['3D top','img/esp32drone-3d.webp',true]],
+  // '60w smps':[['3D top','img/60w-smps-3d.png',true],['PCB','img/60w-smps-pcb.png'],['Schematic','img/60w-smps-sch.png']],
+};
+ALL.forEach(m=>{const l=IMAGES[m.folder];if(l)m.views=l.map(([k,src,cut])=>V(k,src,cut))});
+// only projects with pictures are shown; add an IMAGES line to bring another one back
+const MORE=ALL.filter(m=>m.views.length);
+
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let FX=!reduce;
+try{const v=localStorage.getItem('fx');if(v==='off')FX=false;else if(v==='on')FX=true}catch(e){}
+document.documentElement.dataset.fx=FX?'on':'off';
+function setFx(on){
+  FX=on;document.documentElement.dataset.fx=on?'on':'off';
+  const b=$('#fxBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Motion: '+(on?'On':'Off');
+  try{localStorage.setItem('fx',on?'on':'off')}catch(e){}
+  window.dispatchEvent(new Event('fxchange'));
+}
+
+/* ---------- viewer: stacked pictures that flip, with tabs ---------- */
+function viewerHTML(p,opts){
+  const imgs=p.views.map((v,i)=>`<img class="v ${v.cut?'cut':'flat'}${i===0?' on':''}" src="${esc(v.src)}" alt="${esc(p.title)}, ${esc(v.k)}" decoding="async"${i?' loading="lazy"':''}>`).join('');
+  const tabs=p.views.map((v,i)=>`<button class="tab" role="tab" type="button" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${esc(v.k)}</button>`).join('');
+  return `<${opts.open?'button':'div'} class="stage"${opts.open?` type="button" aria-label="Open details for ${esc(p.title)}"`:''}>
+      <span class="hole a"></span><span class="hole b"></span>
+      <div class="views">${imgs}</div>${opts.open?'<span class="hint">Open details</span>':''}
+    </${opts.open?'button':'div'}>
+    <div class="tabs" role="tablist" aria-label="${esc(p.title)} views">${tabs}</div>`;
+}
+function bindViewer(root,n,opts){
+  const imgs=[...root.querySelectorAll('.v')],tabs=[...root.querySelectorAll('.tab')];
+  let cur=0;
+  function show(i){
+    if(i===cur)return;
+    imgs[cur].classList.remove('on');imgs[cur].classList.add('prev');
+    imgs.forEach((m,j)=>{if(j!==cur&&j!==i)m.classList.remove('prev')});
+    imgs[i].classList.remove('prev');imgs[i].classList.add('on');
+    tabs[cur].setAttribute('aria-selected','false');tabs[cur].tabIndex=-1;
+    tabs[i].setAttribute('aria-selected','true');tabs[i].tabIndex=0;
+    cur=i;
+  }
+  tabs.forEach((t,i)=>t.addEventListener('click',()=>show(i)));
+  const list=root.querySelector('.tabs');
+  list.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      const i=(cur+(e.key==='ArrowRight'?1:n-1))%n;show(i);tabs[i].focus();e.preventDefault();
+    }
+  });
+  if(opts.auto&&!reduce){
+    list.addEventListener('animationend',e=>{if(e.animationName==='fill')show((cur+1)%n)});
+  }
+  return {get cur(){return cur},show};
+}
+
+/* ---------- featured cards ---------- */
+function renderFeatured(){
+  const host=$('#fgrid');
+  FEATURED.forEach(p=>{
+    const el=document.createElement('article');
+    el.className='feat paused';
+    el.innerHTML=viewerHTML(p,{open:true})+`<div class="fbody"><p class="eyebrow" style="margin:0">${esc(p.type)}</p><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><ul class="tags">${p.tags.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="btns"><button class="btn" type="button">Open details</button><a class="btn" href="${esc(folderURL(p.folder))}" target="_blank" rel="noopener">Open folder ↗</a></div></div>`;
+    host.appendChild(el);
+    const vw=bindViewer(el,p.views.length,{auto:true});
+    const open=()=>openDlg(p,vw.cur,true);
+    $('.stage',el).addEventListener('click',open);
+    $('.fbody button.btn',el).addEventListener('click',open);
+    let hov=false,foc=false,vis=false;
+    const upd=()=>el.classList.toggle('paused',hov||foc||!vis);
+    el.addEventListener('pointerenter',()=>{hov=true;upd()});
+    el.addEventListener('pointerleave',()=>{hov=false;upd()});
+    el.addEventListener('focusin',()=>{foc=true;upd()});
+    el.addEventListener('focusout',()=>{foc=false;upd()});
+    new IntersectionObserver(es=>{vis=es[0].isIntersecting;upd()},{threshold:.35}).observe(el);
+  });
+}
+
+/* ---------- more boards ---------- */
+let activeCat=-1,query='';
+const SLOT='<div class="slot"><svg viewBox="0 0 120 90" aria-hidden="true"><use href="#fp"/></svg><small>Images soon</small></div>';
+function renderChips(){
+  const host=$('#chips');
+  const items=[{n:'All',i:-1,c:MORE.length},...CATS.map((n,i)=>({n,i,c:MORE.filter(m=>m.cat===i).length})).filter(x=>x.c)];
+  host.innerHTML=items.map(x=>`<button class="chip" type="button" data-i="${x.i}" aria-pressed="${x.i===activeCat}">${esc(x.n)}<span>${x.c}</span></button>`).join('');
+}
+function renderGrid(){
+  const q=query.trim().toLowerCase();
+  const list=MORE.filter(m=>(activeCat<0||m.cat===activeCat)&&(!q||m.name.toLowerCase().includes(q)||m.folder.toLowerCase().includes(q)||m.blurb.toLowerCase().includes(q)));
+  $('#count').textContent=`Showing ${list.length} of ${MORE.length} boards`;
+  const host=$('#pgrid');
+  if(!list.length){host.innerHTML='<p class="empty">No board matches that search.</p>';return}
+  host.innerHTML=list.map(m=>{
+    const k=MORE.indexOf(m);
+    const th=m.views.length?m.views.map((v,i)=>`<img src="${esc(v.src)}" alt="" loading="lazy" decoding="async" class="${i===0?'on':''}">`).join(''):SLOT;
+    const inner=`<div class="thumb">${th}</div><div class="pmeta"><span>${esc(CATS[m.cat])}${m.tag?` · ${esc(m.tag)}`:''}</span><h4>${esc(m.name)}</h4><p>${esc(m.blurb)}</p><em class="go">${m.views.length>1?'View details':'Open folder ↗'}</em></div>`;
+    return m.views.length>1?`<button class="pcard" type="button" data-k="${k}">${inner}</button>`
+      :`<a class="pcard" href="${esc(folderURL(m.folder))}" target="_blank" rel="noopener" aria-label="${esc(m.name)}, open the project folder on GitHub">${inner}</a>`;
+  }).join('');
+}
+function initMore(){
+  renderChips();renderGrid();
+  $('#chips').addEventListener('click',e=>{
+    const b=e.target.closest('.chip');if(!b)return;
+    activeCat=+b.dataset.i;renderChips();renderGrid();
+  });
+  $('#q').addEventListener('input',e=>{query=e.target.value;renderGrid()});
+  const grid=$('#pgrid');
+  grid.addEventListener('click',e=>{
+    const c=e.target.closest('button.pcard');if(!c)return;
+    const m=MORE[+c.dataset.k];
+    openDlg({title:m.name,type:CATS[m.cat],desc:m.blurb,tags:m.tag?[m.tag]:[],views:m.views,folder:m.folder},0,false);
+  });
+  /* hover swap for boards that have more than one picture */
+  let timer,cur;
+  grid.addEventListener('pointerover',e=>{
+    const c=e.target.closest('.pcard');if(!c||c===cur)return;
+    clearInterval(timer);cur=c;
+    const im=[...c.querySelectorAll('.thumb img')];if(im.length<2)return;
+    let i=0;timer=setInterval(()=>{im[i].classList.remove('on');i=(i+1)%im.length;im[i].classList.add('on')},900);
+  });
+  grid.addEventListener('pointerout',e=>{
+    const c=e.target.closest('.pcard');if(!c||c.contains(e.relatedTarget))return;
+    clearInterval(timer);cur=null;
+    const im=[...c.querySelectorAll('.thumb img')];im.forEach((m,i)=>m.classList.toggle('on',i===0));
+  });
+}
+
+/* ---------- details dialog ---------- */
+const dlg=$('#dlg');
+let dvw=null;
+function openDlg(p,start,featured){
+  $('#dlgType').textContent=p.type;
+  $('#dlgTitle').textContent=p.title;
+  $('#dlgDesc').textContent=p.desc||'';
+  $('#dlgTags').innerHTML=(p.tags||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+  const stage=$('#dlgStage');
+  if(p.views.length){
+    stage.innerHTML=`<div class="static">${viewerHTML(p,{open:false})}</div>`;
+    dvw=bindViewer(stage,p.views.length,{auto:false});
+    if(start)dvw.show(start);
+  }else{
+    dvw=null;
+    stage.innerHTML=`<div class="stage" style="display:grid;place-items:center;cursor:default"><div class="slot" style="transform:scale(1.5)">${SLOT}</div></div>`;
+  }
+  const folder=p.folder?`<span>Folder <b>${esc(p.folder)}</b></span>`:'<span>Made in <b>KiCad</b></span>';
+  $('#dlgMeta').innerHTML=folder;
+  $('#dlgGh').href=folderURL(p.folder);
+  if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+}
+function closeDlg(){if(dlg.open)dlg.close?dlg.close():dlg.removeAttribute('open')}
+$('#dlgClose').addEventListener('click',closeDlg);
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
+dlg.addEventListener('keydown',e=>{
+  if(!dvw)return;
+  const t=dlg.querySelectorAll('.tab'),i=[...t].findIndex(x=>x.getAttribute('aria-selected')==='true');
+  if(e.key==='ArrowRight'&&e.target.closest('.tabs')==null){dvw.show((i+1)%t.length)}
+  if(e.key==='ArrowLeft'&&e.target.closest('.tabs')==null){dvw.show((i+t.length-1)%t.length)}
+});
+dlg.addEventListener('close',()=>{$('#dlgStage').innerHTML='';dvw=null});
+
+/* ---------- contact copy ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  const el=document.getElementById(b.dataset.copy);
+  const text=el.textContent.trim();
+  try{await navigator.clipboard.writeText(text);toast('Copied '+text)}
+  catch(err){
+    const r=document.createRange();r.selectNodeContents(el);
+    const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selected. Press Ctrl+C to copy');
+  }
+});
+
+/* ---------- hero traces: signals flowing through routed buses ---------- */
+(function(){
+  const c=$('#traces'),hero=c.parentElement,ctx=c.getContext('2d');
+  const G=24,SP=9,TAU=Math.PI*2,MINT='141,255,201';
+  const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+  let w=0,h=0,lanes=[],pulses=[],ripples=[],mx=-999,my=-999,vis=true,raf=0,last=0,clock=0,ping=1.2,fc=null;
+  const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
+  const spr=document.createElement('canvas');spr.width=spr.height=40;
+  {const g=spr.getContext('2d'),r=g.createRadialGradient(20,20,0,20,20,20);
+   r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.2,`rgba(${MINT},.95)`);r.addColorStop(.55,`rgba(${MINT},.25)`);r.addColorStop(1,`rgba(${MINT},0)`);
+   g.fillStyle=r;g.fillRect(0,0,40,40)}
+  /* shift a polyline sideways so a bus of parallel lanes keeps even spacing round bends */
+  function offsetPath(pts,d){
+    const n=[];for(let i=1;i<pts.length;i++){const dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1],l=Math.hypot(dx,dy)||1;n.push([-dy/l,dx/l])}
+    return pts.map((p,i)=>{
+      if(i===0)return [p[0]+n[0][0]*d,p[1]+n[0][1]*d];
+      if(i===pts.length-1){const q=n[n.length-1];return [p[0]+q[0]*d,p[1]+q[1]*d]}
+      const a=n[i-1],b=n[i],k=1+a[0]*b[0]+a[1]*b[1];
+      return [p[0]+(a[0]+b[0])/k*d,p[1]+(a[1]+b[1])/k*d];
+    });
+  }
+  /* straight run, then one 45-degree bend into the target, like a routed trace */
+  function route(S,E){
+    const dx=E[0]-S[0],dy=E[1]-S[1],ax=Math.abs(dx),ay=Math.abs(dy),pts=[S];
+    if(ax>=ay){const run=ax-ay;if(run>0)pts.push([S[0]+Math.sign(dx)*run,S[1]])}
+    else{const run=ay-ax;if(run>0)pts.push([S[0],S[1]+Math.sign(dy)*run])}
+    pts.push(E);return pts;
+  }
+  function addBus(pts,n,gap,feed){
+    for(let k=0;k<n;k++){
+      const p=offsetPath(pts,(k-(n-1)/2)*gap),segs=[];let total=0;
+      for(let i=1;i<p.length;i++){const L=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);segs.push(L);total+=L}
+      if(total<40)continue;
+      const lane={pts:p,segs,total,feed,glow:0};lanes.push(lane);
+      const cnt=feed?1+(Math.random()<.5):(Math.random()<.7?1:0);
+      for(let j=0;j<cnt;j++)pulses.push({l:lane,s:-Math.random()*total,v:feed?150+Math.random()*90:80+Math.random()*70,L:60+Math.random()*60});
+    }
+  }
+  function focus(){
+    const sc=document.getElementById('sc');if(!sc)return null;
+    const hr=hero.getBoundingClientRect(),r=sc.getBoundingClientRect();
+    return {x:r.left-hr.left+r.width/2,y:r.top-hr.top+r.height*.47,rx:r.width*.35,ry:r.height*.15};
+  }
+  function build(){
+    lanes=[];pulses=[];fc=focus();
+    const cols=Math.floor(w/G),rows=Math.floor(h/G),nb=Math.max(8,Math.round(w*h/52000));
+    for(let i=0;i<nb;i++){
+      let x=rnd(0,cols)*G,y=rnd(0,rows)*G,d=[0,2,4,6][rnd(0,3)];const pts=[[x,y]];
+      for(let s=0,m=rnd(3,5);s<m;s++){
+        const cells=d%2?rnd(2,5):rnd(3,9);x+=dirs[d][0]*cells*G;y+=dirs[d][1]*cells*G;pts.push([x,y]);
+        d=(d+(Math.random()<.5?1:7))%8;
+      }
+      addBus(pts,rnd(2,5),SP,false);
+    }
+    if(fc){
+      [[-125,'t'],[-55,'t'],[125,'b'],[55,'b'],[0,'r']].forEach(([deg,side])=>{
+        const th=deg*Math.PI/180,sx=Math.cos(th)>=0?1:-1;
+        const E=[fc.x+Math.cos(th)*fc.rx*1.3,fc.y+Math.sin(th)*fc.ry*1.6];
+        let S;
+        if(side==='t')S=[E[0]+sx*E[1]*.5,0];
+        else if(side==='b')S=[E[0]+sx*(h-E[1])*.5,h];
+        else S=[w,E[1]+(w-E[0])*.4*(Math.random()<.5?1:-1)];
+        addBus(route(S,E),3,SP*1.3,true);
+      });
+    }
+  }
+  function resize(){
+    const dpr=Math.min(devicePixelRatio||1,2);
+    w=hero.clientWidth;h=hero.clientHeight;
+    c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    build();draw(performance.now());
+  }
+  function distSeg(px,py,a,b){
+    const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy;
+    let t=l2?((px-a[0])*dx+(py-a[1])*dy)/l2:0;t=Math.max(0,Math.min(1,t));
+    return Math.hypot(px-(a[0]+t*dx),py-(a[1]+t*dy));
+  }
+  function at(l,s){
+    s=Math.max(0,s);
+    for(let k=0;k<l.segs.length;k++){
+      if(s<=l.segs[k]){const f=s/l.segs[k],a=l.pts[k],b=l.pts[k+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+      s-=l.segs[k];
+    }
+    return l.pts[l.pts.length-1];
+  }
+  const lanePath=l=>{ctx.moveTo(l.pts[0][0],l.pts[0][1]);for(let k=1;k<l.pts.length;k++)ctx.lineTo(l.pts[k][0],l.pts[k][1])};
+  function band(p,bw,alpha){
+    ctx.save();ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p+bw,0);ctx.lineTo(p+bw-h*.5,h);ctx.lineTo(p-h*.5,h);ctx.closePath();ctx.clip();
+    ctx.strokeStyle=`rgba(190,255,225,${alpha})`;ctx.lineWidth=2.2;ctx.beginPath();for(const l of lanes)lanePath(l);ctx.stroke();ctx.restore();
+  }
+  function draw(ts){
+    const dt=Math.min(.05,(ts-last)/1000)||0;last=ts;
+    if(FX)clock+=dt;
+    ctx.clearRect(0,0,w,h);ctx.lineCap='round';ctx.lineJoin='round';
+    for(const l of lanes){
+      let near=0;
+      if(mx>-900)for(let k=1;k<l.pts.length;k++){const d=distSeg(mx,my,l.pts[k-1],l.pts[k]);if(d<120)near=Math.max(near,1-d/120)}
+      l.glow=FX?l.glow+(near-l.glow)*.15:near;
+    }
+    /* copper traces */
+    ctx.strokeStyle='rgba(217,180,95,.17)';ctx.lineWidth=1.8;ctx.beginPath();for(const l of lanes)lanePath(l);ctx.stroke();
+    for(const l of lanes)if(l.glow>.03){ctx.strokeStyle=`rgba(217,180,95,${l.glow*.75})`;ctx.lineWidth=2.4;ctx.beginPath();lanePath(l);ctx.stroke()}
+    /* pads */
+    ctx.strokeStyle='rgba(217,180,95,.34)';ctx.lineWidth=1.4;ctx.beginPath();
+    for(const l of lanes)for(const p of [l.pts[0],l.pts[l.pts.length-1]]){ctx.moveTo(p[0]+3.5,p[1]);ctx.arc(p[0],p[1],3.5,0,TAU)}
+    ctx.stroke();
+    if(!FX)return;
+    /* a power-on wave that lights the copper as it sweeps across */
+    const span=w+h*.5+500,p=-250+((clock%10)/10)*span;
+    band(p,230,.1);band(p+70,90,.3);
+    /* signals */
+    ctx.globalCompositeOperation='lighter';
+    for(const q of pulses){
+      q.s+=q.v*dt;
+      if(q.s>q.l.total+16){
+        if(q.l.feed){const e=q.l.pts[q.l.pts.length-1];ripples.push({x:e[0],y:e[1],t:0,dur:.9,r0:3,r1:26,a:.6,circle:true})}
+        q.s=-Math.random()*q.l.total*.8;
+      }
+      if(q.s<0)continue;
+      for(let k=0;k<10;k++){
+        const s0=q.s-q.L*k/10,s1=q.s-q.L*(k+1)/10;if(s0<0)break;
+        const a=at(q.l,s0),b=at(q.l,s1),f=1-k/10;
+        ctx.strokeStyle=`rgba(${MINT},${(.95*f*f).toFixed(3)})`;ctx.lineWidth=2.8*(1-k*.05);
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      }
+      const hd=at(q.l,q.s);ctx.drawImage(spr,hd[0]-13,hd[1]-13,26,26);
+    }
+    ctx.globalCompositeOperation='source-over';
+    /* sonar ping from the board ring, and flashes where signals land on a pad */
+    if(fc){ping-=dt;if(ping<=0){ping=3.6;ripples.push({x:fc.x,y:fc.y,t:0,dur:2.6,r0:30,r1:fc.rx*1.6,a:.26})}}
+    for(let i=ripples.length-1;i>=0;i--){
+      const r=ripples[i];r.t+=dt;const k=r.t/r.dur;if(k>=1){ripples.splice(i,1);continue}
+      const rad=r.r0+(r.r1-r.r0)*(1-Math.pow(1-k,2));
+      ctx.strokeStyle=`rgba(${MINT},${(r.a*(1-k)).toFixed(3)})`;ctx.lineWidth=1.6;ctx.beginPath();
+      if(r.circle)ctx.arc(r.x,r.y,rad,0,TAU);else ctx.ellipse(r.x,r.y,rad,rad*.42,0,0,TAU);
+      ctx.stroke();
+    }
+  }
+  function loop(ts){draw(ts);raf=(vis&&FX)?requestAnimationFrame(loop):0}
+  function start(){if(!raf&&vis&&FX){last=0;raf=requestAnimationFrame(loop)}}
+  hero.addEventListener('pointermove',e=>{const b=hero.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;if(!FX)draw(performance.now())});
+  hero.addEventListener('pointerleave',()=>{mx=my=-999;if(!FX)draw(performance.now())});
+  new ResizeObserver(resize).observe(hero);
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;start()}).observe(hero);
+  window.addEventListener('showcase-ready',resize);
+  window.addEventListener('fxchange',()=>{if(FX)start();else draw(performance.now())});
+  window.addEventListener('boardchange',()=>{
+    if(!FX||!fc)return;
+    ripples.push({x:fc.x,y:fc.y,t:0,dur:1.5,r0:30,r1:fc.rx*1.8,a:.6});
+    for(const q of pulses)if(q.l.feed)q.s=-Math.random()*60;
+  });
+  start();
+})();
+
+/* ---------- hero showcase: rotating ring of the four boards ---------- */
+function renderShowcase(){
+  const host=$('#showcase');if(!host)return;
+  const order=['sim','us','esp','ard'];
+  const wpct={sim:46,us:52,esp:25,ard:44};
+  const items=order.map(id=>FEATURED.find(p=>p.id===id));
+  host.innerHTML='<div class="sc" id="sc"><span class="orbit o2" aria-hidden="true"></span><span class="orbit" aria-hidden="true"></span><span class="dot" id="odot" aria-hidden="true"></span>'+
+    items.map(p=>`<button class="b" type="button" tabindex="-1" aria-label="${esc(p.title)}" style="width:${wpct[p.id]}%"><img class="bi" src="${esc(p.views[0].src)}" alt="" draggable="false" decoding="async"></button>`).join('')+
+    '</div><div class="cap"><button class="arr" id="prevB" type="button" aria-label="Previous board">‹</button><div class="capt"><span class="capk" id="capType"></span><strong id="capTitle"></strong></div><button class="arr" id="nextB" type="button" aria-label="Next board">›</button><button class="btn" id="capOpen" type="button">Open details</button></div>';
+  const sc=$('#sc'),dot=$('#odot'),bs=[...sc.querySelectorAll('.b')],N=items.length,TAU=Math.PI*2,STEP=TAU/N;
+  let W=sc.clientWidth,H=sc.clientHeight,ang=0,target=null,spd=0,vel=0,hover=false,vis=true,drag=null,px=0,py=0,front=-1,t0=0,last=0,raf=0;
+  new ResizeObserver(()=>{W=sc.clientWidth;H=sc.clientHeight}).observe(sc);
+  function setCap(i){$('#capType').textContent=items[i].type;$('#capTitle').textContent=items[i].title}
+  function draw(ts){
+    const dt=Math.min(.05,(ts-last)/1000)||0;last=ts;
+    if(!t0)t0=ts;
+    const ip=!FX?1:Math.min(1,(ts-t0)/1600),e=1-Math.pow(1-ip,3);
+    if(target!==null){ang+=(target-ang)*Math.min(1,dt*6);vel=0;if(Math.abs(target-ang)<.003){ang=target;target=null}}
+    else if(!drag){spd+=((hover||!FX?0:-0.32)-spd)*Math.min(1,dt*2.5);ang+=(spd+vel)*dt;vel*=Math.pow(.05,dt)}
+    let best=-2,bi=0;
+    bs.forEach((b,i)=>{
+      const th=ang+i*STEP-(1-e)*Math.PI*1.4,c=Math.cos(th),s=Math.sin(th),d=(c+1)/2;
+      if(c>best){best=c;bi=i}
+      const k=(.58+.56*d)*(.3+.7*e);
+      const x=W/2+s*W*.35*e+px*W*.025*(.4+d),y=H*.47+c*H*.15*e+py*H*.025*(.4+d);
+      b.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${(s*7).toFixed(2)}deg) scale(${k.toFixed(3)})`;
+      b.style.opacity=((.42+.58*d)*Math.min(1,e*1.6)).toFixed(3);
+      b.style.zIndex=Math.round(d*100);
+    });
+    const dth=ang+STEP/2-(1-e)*Math.PI*1.4,dc=Math.cos(dth);
+    dot.style.transform=`translate(${W/2+Math.sin(dth)*W*.35*e}px,${H*.47+dc*H*.15*e}px)`;
+    dot.style.zIndex=Math.round((dc+1)*50)+(dc>0?0:-1);
+    dot.style.opacity=e;
+    if(bi!==front){const first=front<0;front=bi;setCap(bi);if(!first)window.dispatchEvent(new Event('boardchange'))}
+  }
+  const loop=ts=>{draw(ts);raf=vis?requestAnimationFrame(loop):0};
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!raf){last=0;raf=requestAnimationFrame(loop)}}).observe(sc);
+  raf=requestAnimationFrame(loop);
+  const goTo=i=>{const a0=-i*STEP;target=a0+TAU*Math.round((ang-a0)/TAU)};
+  const step=n=>{const base=target!==null?target:Math.round(ang/STEP)*STEP;target=base+n*STEP};
+  $('#nextB').addEventListener('click',()=>step(-1));
+  $('#prevB').addEventListener('click',()=>step(1));
+  $('#capOpen').addEventListener('click',()=>openDlg(items[front],0,true));
+  sc.addEventListener('pointerenter',()=>{hover=true});
+  sc.addEventListener('pointerleave',()=>{hover=false;px=py=0});
+  sc.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;
+    drag={x:e.clientX,a:ang,t:e.timeStamp,moved:0,hit:e.target.closest('.b')};
+    target=null;sc.classList.add('drag');
+    try{sc.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  sc.addEventListener('pointermove',e=>{
+    const r=sc.getBoundingClientRect();
+    if(FX){px=((e.clientX-r.left)/r.width-.5)*2;py=((e.clientY-r.top)/r.height-.5)*2}
+    if(!drag)return;
+    const dx=e.clientX-drag.x;drag.moved=Math.max(drag.moved,Math.abs(dx));
+    const na=drag.a+dx/W*2.4,dtp=Math.max(.008,(e.timeStamp-drag.t)/1000);
+    vel=Math.max(-4,Math.min(4,(na-ang)/dtp));drag.t=e.timeStamp;ang=na;
+  });
+  const end=e=>{
+    if(!drag)return;
+    const d=drag;drag=null;sc.classList.remove('drag');
+    if(e.timeStamp-d.t>80)vel=0;
+    if(e.type==='pointerup'&&d.moved<6&&d.hit){const i=bs.indexOf(d.hit);if(i===front)openDlg(items[i],0,true);else{vel=0;goTo(i)}}
+  };
+  sc.addEventListener('pointerup',end);
+  sc.addEventListener('pointercancel',end);
+  window.dispatchEvent(new Event('showcase-ready'));
+}
+
+/* ---------- start ---------- */
+$('#stats').innerHTML=`<span><b>${FEATURED.length}</b>featured boards</span><span><b>${MORE.length}</b>more projects</span><span><b>KiCad</b>schematic to 3D</span>`;
+renderFeatured();initMore();renderShowcase();
+{const b=$('#fxBtn');b.setAttribute('aria-pressed',String(FX));b.textContent='Motion: '+(FX?'On':'Off');b.addEventListener('click',()=>setFx(!FX))}
+</script>
+
+</body>
+</html>
