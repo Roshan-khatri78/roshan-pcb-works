@@ -820,7 +820,7 @@ function renderShowcase(){
   new ResizeObserver(()=>{W=sc.clientWidth;H=sc.clientHeight}).observe(sc);
   function setCap(i){$('#capType').textContent=items[i].type;$('#capTitle').textContent=items[i].title}
   /* swapping: a board that has faded out at the back of the ring is replaced by one that has not been shown yet */
-  const sm=t=>t*t*(3-2*t),swapped=new Array(N).fill(false),seen=new Array(N).fill(false),FADE=2.4;
+  const sm=t=>t*t*(3-2*t),swapped=new Array(N).fill(false),seen=new Array(N).fill(false),FADE=3;
   const slots=bs.map(b=>{const im=b.querySelectorAll('.bi');return{cur:im[0],inc:im[1],next:null,t:0}});
   let bag=[],lastOut=null;
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -863,7 +863,8 @@ function renderShowcase(){
         if(c>.5)seen[i]=true;
         const sl=slots[i];
         if(sl.next){
-          sl.t+=dt/FADE;const f=sm(Math.min(1,sl.t));sl.inc.style.opacity=f.toFixed(3);
+          sl.t+=dt/FADE;const tt=Math.min(1,sl.t),fi=sm(Math.min(1,tt/.85)),fo=sm(Math.max(0,Math.min(1,(tt-.15)/.85)));
+          sl.inc.style.opacity=fi.toFixed(3);sl.cur.style.opacity=(1-fo).toFixed(3);
           if(sl.t>=1){ /* blend finished: the new picture becomes the current one */
             items[i]=sl.next;sl.next=null;bs[i].setAttribute('aria-label',items[i].title);
             const old=sl.cur;sl.cur=sl.inc;sl.inc=old;
