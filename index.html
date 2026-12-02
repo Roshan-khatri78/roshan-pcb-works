@@ -804,14 +804,36 @@ function renderShowcase(){
   const host=$('#showcase');if(!host)return;
   const order=['sim','us','esp','ard'];
   const wpct={sim:46,us:52,esp:25,ard:44};
-  const items=order.map(id=>FEATURED.find(p=>p.id===id));
+  /* every board with a 3D picture can take a turn on the ring */
+  const mkF=p=>({dlg:p,feat:true,title:p.title,type:p.type,src:p.views[0].src,w:wpct[p.id],ready:true});
+  const mkM=m=>({dlg:{title:m.name,type:CATS[m.cat],desc:m.blurb,tags:m.tag?[m.tag]:[],views:m.views,folder:m.folder},feat:false,title:m.name,type:CATS[m.cat],src:m.views[0].src,w:34,ready:false});
+  const pool=[...order.map(id=>mkF(FEATURED.find(p=>p.id===id))),...MORE.filter(m=>m.views.length).map(mkM)];
+  const items=pool.slice(0,4);
   host.innerHTML='<div class="sc" id="sc"><span class="orbit o2" aria-hidden="true"></span><span class="orbit" aria-hidden="true"></span><span class="dot" id="odot" aria-hidden="true"></span>'+
-    items.map(p=>`<button class="b" type="button" tabindex="-1" aria-label="${esc(p.title)}" style="width:${wpct[p.id]}%"><img class="bi" src="${esc(p.views[0].src)}" alt="" draggable="false" decoding="async"></button>`).join('')+
+    items.map(p=>`<button class="b" type="button" tabindex="-1" aria-label="${esc(p.title)}" style="width:${p.w}%"><img class="bi" src="${esc(p.src)}" alt="" draggable="false" decoding="async"></button>`).join('')+
     '</div><div class="cap"><button class="arr" id="prevB" type="button" aria-label="Previous board">‹</button><div class="capt"><span class="capk" id="capType"></span><strong id="capTitle"></strong></div><button class="arr" id="nextB" type="button" aria-label="Next board">›</button><button class="btn" id="capOpen" type="button">Open details</button></div>';
   const sc=$('#sc'),dot=$('#odot'),bs=[...sc.querySelectorAll('.b')],N=items.length,TAU=Math.PI*2,STEP=TAU/N;
   let W=sc.clientWidth,H=sc.clientHeight,ang=0,target=null,spd=0,vel=0,hover=false,vis=true,drag=null,px=0,py=0,front=-1,t0=0,last=0,raf=0;
   new ResizeObserver(()=>{W=sc.clientWidth;H=sc.clientHeight}).observe(sc);
   function setCap(i){$('#capType').textContent=items[i].type;$('#capTitle').textContent=items[i].title}
+  /* swapping: a board that has faded out at the back of the ring is replaced by one that has not been shown yet */
+  const sm=t=>t*t*(3-2*t),swapped=new Array(N).fill(false),seen=new Array(N).fill(false);
+  let bag=[],lastOut=null;
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function nextEntry(){
+    const shown=new Set(items);
+    bag=bag.filter(e=>e.ready&&!shown.has(e));
+    if(!bag.length)bag=shuffle(pool.filter(e=>e.ready&&!shown.has(e)&&e!==lastOut));
+    return bag.shift()||null;
+  }
+  function setSlot(i,e){
+    items[i]=e;const b=bs[i],im=b.firstElementChild;
+    b.style.width=e.w+'%';b.setAttribute('aria-label',e.title);im.src=e.src;
+  }
+  /* work out each picture's shape first, so every board is drawn at a fair size */
+  const preload=()=>pool.forEach(e=>{if(e.ready)return;const im=new Image();im.onload=()=>{e.w=Math.max(22,Math.min(50,40*Math.sqrt(im.naturalWidth/im.naturalHeight)));e.ready=true};im.src=e.src});
+  setTimeout(preload,1200);
+  window.addEventListener('fxchange',()=>{if(!FX){for(let i=0;i<N;i++){swapped[i]=false;seen[i]=false;if(items[i]!==pool[i])setSlot(i,pool[i])}if(front>=0)setCap(front)}});
   function draw(ts){
     const dt=Math.min(.05,(ts-last)/1000)||0;last=ts;
     if(!t0)t0=ts;
@@ -825,7 +847,14 @@ function renderShowcase(){
       const k=(.58+.56*d)*(.3+.7*e);
       const x=W/2+s*W*.35*e+px*W*.025*(.4+d),y=H*.47+c*H*.15*e+py*H*.025*(.4+d);
       b.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${(s*7).toFixed(2)}deg) scale(${k.toFixed(3)})`;
-      b.style.opacity=((.42+.58*d)*Math.min(1,e*1.6)).toFixed(3);
+      let op;
+      if(FX){
+        op=sm(Math.max(0,Math.min(1,(c+.92)/1.25)));
+        if(c>.5)seen[i]=true;
+        if(c<-.965){if(!swapped[i]&&seen[i]){swapped[i]=true;seen[i]=false;const n=nextEntry();if(n){lastOut=items[i];setSlot(i,n)}}}
+        else if(c>-.6)swapped[i]=false;
+      }else op=.42+.58*d;
+      b.style.opacity=(op*Math.min(1,e*1.6)).toFixed(3);
       b.style.zIndex=Math.round(d*100);
     });
     const dth=ang+STEP/2-(1-e)*Math.PI*1.4,dc=Math.cos(dth);
@@ -841,7 +870,7 @@ function renderShowcase(){
   const step=n=>{const base=target!==null?target:Math.round(ang/STEP)*STEP;target=base+n*STEP};
   $('#nextB').addEventListener('click',()=>step(-1));
   $('#prevB').addEventListener('click',()=>step(1));
-  $('#capOpen').addEventListener('click',()=>openDlg(items[front],0,true));
+  $('#capOpen').addEventListener('click',()=>openDlg(items[front].dlg,0,items[front].feat));
   sc.addEventListener('pointerenter',()=>{hover=true});
   sc.addEventListener('pointerleave',()=>{hover=false;px=py=0});
   sc.addEventListener('pointerdown',e=>{
@@ -862,7 +891,7 @@ function renderShowcase(){
     if(!drag)return;
     const d=drag;drag=null;sc.classList.remove('drag');
     if(e.timeStamp-d.t>80)vel=0;
-    if(e.type==='pointerup'&&d.moved<6&&d.hit){const i=bs.indexOf(d.hit);if(i===front)openDlg(items[i],0,true);else{vel=0;goTo(i)}}
+    if(e.type==='pointerup'&&d.moved<6&&d.hit){const i=bs.indexOf(d.hit);if(i===front)openDlg(items[i].dlg,0,items[i].feat);else{vel=0;goTo(i)}}
   };
   sc.addEventListener('pointerup',end);
   sc.addEventListener('pointercancel',end);
