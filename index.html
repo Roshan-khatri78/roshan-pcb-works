@@ -81,6 +81,8 @@ h1{font:700 clamp(2.2rem,6.4vw,4.4rem)/1.02 var(--display);letter-spacing:-.01em
 .dot{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--copper);box-shadow:0 0 16px 3px var(--copper);pointer-events:none}
 .b{position:absolute;left:0;top:0;display:block;padding:0;border:0;background:none;color:inherit;cursor:pointer;will-change:transform,opacity;opacity:0}
 .bi{display:block;width:100%;height:auto;filter:drop-shadow(0 24px 24px rgba(0,0,0,.55));pointer-events:none;-webkit-user-drag:none}
+.sc .b{width:52%;aspect-ratio:1.15/1}
+.sc .bi{position:absolute;left:50%;top:50%;width:auto;transform:translate(-50%,-50%)}
 .cap{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
 .capt{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:5px;text-align:center}
 .capk{font:500 .64rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--copper)}
@@ -809,26 +811,33 @@ function renderShowcase(){
   const mkM=m=>({dlg:{title:m.name,type:CATS[m.cat],desc:m.blurb,tags:m.tag?[m.tag]:[],views:m.views,folder:m.folder},feat:false,title:m.name,type:CATS[m.cat],src:m.views[0].src,w:34,ready:false});
   const pool=[...order.map(id=>mkF(FEATURED.find(p=>p.id===id))),...MORE.filter(m=>m.views.length).map(mkM)];
   const items=pool.slice(0,4);
+  const sizeOf=e=>(e.w/52*100).toFixed(1)+'%';
   host.innerHTML='<div class="sc" id="sc"><span class="orbit o2" aria-hidden="true"></span><span class="orbit" aria-hidden="true"></span><span class="dot" id="odot" aria-hidden="true"></span>'+
-    items.map(p=>`<button class="b" type="button" tabindex="-1" aria-label="${esc(p.title)}" style="width:${p.w}%"><img class="bi" src="${esc(p.src)}" alt="" draggable="false" decoding="async"></button>`).join('')+
+    items.map(p=>`<button class="b" type="button" tabindex="-1" aria-label="${esc(p.title)}"><img class="bi" src="${esc(p.src)}" alt="" draggable="false" decoding="async" style="width:${sizeOf(p)};z-index:1"><img class="bi" alt="" draggable="false" decoding="async" style="width:30%;opacity:0;z-index:2"></button>`).join('')+
     '</div><div class="cap"><button class="arr" id="prevB" type="button" aria-label="Previous board">‹</button><div class="capt"><span class="capk" id="capType"></span><strong id="capTitle"></strong></div><button class="arr" id="nextB" type="button" aria-label="Next board">›</button><button class="btn" id="capOpen" type="button">Open details</button></div>';
   const sc=$('#sc'),dot=$('#odot'),bs=[...sc.querySelectorAll('.b')],N=items.length,TAU=Math.PI*2,STEP=TAU/N;
   let W=sc.clientWidth,H=sc.clientHeight,ang=0,target=null,spd=0,vel=0,hover=false,vis=true,drag=null,px=0,py=0,front=-1,t0=0,last=0,raf=0;
   new ResizeObserver(()=>{W=sc.clientWidth;H=sc.clientHeight}).observe(sc);
   function setCap(i){$('#capType').textContent=items[i].type;$('#capTitle').textContent=items[i].title}
   /* swapping: a board that has faded out at the back of the ring is replaced by one that has not been shown yet */
-  const sm=t=>t*t*(3-2*t),swapped=new Array(N).fill(false),seen=new Array(N).fill(false);
+  const sm=t=>t*t*(3-2*t),swapped=new Array(N).fill(false),seen=new Array(N).fill(false),FADE=2.4;
+  const slots=bs.map(b=>{const im=b.querySelectorAll('.bi');return{cur:im[0],inc:im[1],next:null,t:0}});
   let bag=[],lastOut=null;
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   function nextEntry(){
-    const shown=new Set(items);
+    const shown=new Set([...items,...slots.filter(x=>x.next).map(x=>x.next)]);
     bag=bag.filter(e=>e.ready&&!shown.has(e));
     if(!bag.length)bag=shuffle(pool.filter(e=>e.ready&&!shown.has(e)&&e!==lastOut));
     return bag.shift()||null;
   }
-  function setSlot(i,e){
-    items[i]=e;const b=bs[i],im=b.firstElementChild;
-    b.style.width=e.w+'%';b.setAttribute('aria-label',e.title);im.src=e.src;
+  /* the new board fades in on top of the old one, so there is never a gap */
+  function startFade(i,e){
+    const s=slots[i];s.next=e;s.t=0;
+    s.inc.src=e.src;s.inc.style.width=sizeOf(e);s.inc.style.opacity=0;
+  }
+  function setSlot(i,e){ /* instant, used when motion is switched off */
+    const s=slots[i];items[i]=e;s.next=null;s.inc.style.opacity=0;
+    s.cur.src=e.src;s.cur.style.width=sizeOf(e);s.cur.style.opacity=1;bs[i].setAttribute('aria-label',e.title);
   }
   /* work out each picture's shape first, so every board is drawn at a fair size */
   const preload=()=>pool.forEach(e=>{if(e.ready)return;const im=new Image();im.onload=()=>{e.w=Math.max(22,Math.min(50,40*Math.sqrt(im.naturalWidth/im.naturalHeight)));e.ready=true};im.src=e.src});
@@ -850,10 +859,20 @@ function renderShowcase(){
       let op;
       if(FX){
         /* the board at the back stays faintly visible, so the ring always feels like four; it only blinks out for a moment while it is swapped */
-        op=(.44+.56*sm(Math.max(0,Math.min(1,(c+.92)/1.25))))*sm(Math.max(0,Math.min(1,(c+.99)/.035)));
+        op=.5+.5*sm(Math.max(0,Math.min(1,(c+.92)/1.25)));
         if(c>.5)seen[i]=true;
-        if(c<-.99){if(!swapped[i]&&seen[i]){swapped[i]=true;seen[i]=false;const n=nextEntry();if(n){lastOut=items[i];setSlot(i,n)}}}
-        else if(c>-.6)swapped[i]=false;
+        const sl=slots[i];
+        if(sl.next){
+          sl.t+=dt/FADE;const f=sm(Math.min(1,sl.t));sl.inc.style.opacity=f.toFixed(3);
+          if(sl.t>=1){ /* blend finished: the new picture becomes the current one */
+            items[i]=sl.next;sl.next=null;bs[i].setAttribute('aria-label',items[i].title);
+            const old=sl.cur;sl.cur=sl.inc;sl.inc=old;
+            sl.cur.style.zIndex=1;sl.cur.style.opacity=1;sl.inc.style.zIndex=2;sl.inc.style.opacity=0;
+          }
+        }else if(c<-.9&&!swapped[i]&&seen[i]){
+          swapped[i]=true;seen[i]=false;const n=nextEntry();if(n){lastOut=items[i];startFade(i,n)}
+        }
+        if(c>-.6)swapped[i]=false;
       }else op=.42+.58*d;
       b.style.opacity=(op*Math.min(1,e*1.6)).toFixed(3);
       b.style.zIndex=Math.round(d*100);
