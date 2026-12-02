@@ -849,9 +849,10 @@ function renderShowcase(){
       b.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${(s*7).toFixed(2)}deg) scale(${k.toFixed(3)})`;
       let op;
       if(FX){
-        op=sm(Math.max(0,Math.min(1,(c+.92)/1.25)));
+        /* the board at the back stays faintly visible, so the ring always feels like four; it only blinks out for a moment while it is swapped */
+        op=(.44+.56*sm(Math.max(0,Math.min(1,(c+.92)/1.25))))*sm(Math.max(0,Math.min(1,(c+.99)/.035)));
         if(c>.5)seen[i]=true;
-        if(c<-.965){if(!swapped[i]&&seen[i]){swapped[i]=true;seen[i]=false;const n=nextEntry();if(n){lastOut=items[i];setSlot(i,n)}}}
+        if(c<-.99){if(!swapped[i]&&seen[i]){swapped[i]=true;seen[i]=false;const n=nextEntry();if(n){lastOut=items[i];setSlot(i,n)}}}
         else if(c>-.6)swapped[i]=false;
       }else op=.42+.58*d;
       b.style.opacity=(op*Math.min(1,e*1.6)).toFixed(3);
