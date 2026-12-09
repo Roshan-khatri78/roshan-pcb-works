@@ -391,11 +391,11 @@ h2 .c{display:inline-block;text-align:center}
         <p>The same five steps for every project, from a reference schematic to files on GitHub.</p>
       </div>
       <ol class="steps" id="steps">
-        <li><h3>Find a reference</h3><p>I pick an open schematic or a design I like from the internet or  also from the client request</p></li>
+        <li><h3>Find a reference</h3><p>I pick an open schematic or a design I like, and note who drew it so the credit is right.</p></li>
         <li><h3>Redraw in KiCad</h3><p>I redraw the schematic myself, choose the parts and footprints, and clear every ERC error.</p></li>
         <li><h3>Lay out the board</h3><p>I place the parts, route the traces, pour ground and run DRC until it shows zero violations.</p></li>
         <li><h3>Check in 3D</h3><p>I look at the 3D render, front and back, to catch parts that do not fit or face the wrong way.</p></li>
-        <li><h3>Share it</h3><p>The files go to GitHub and linkedin,whose link you can find below</p></li>
+        <li><h3>Share it</h3><p>The files go to GitHub with a README that credits the original design.</p></li>
       </ol>
     </div>
   </section>
@@ -513,6 +513,7 @@ const ALL=[
  P("L298 Motor Driver","L298 motor driver",1,"Dual H-bridge driver for two DC motors or one stepper motor"),
  P("Dual VNH2SP30 Motor Driver","Dual VNH2SP30 Motor Driver Carrier MD03A",1,"Carrier board for the dual VNH2SP30 high-current motor driver"),
  P("Solid-state Relay","Solid-state relay",1,"Solid-state relay circuit"),
+ P("WiFi LoRa 32","WI-FI_LORA32",2,"ESP32 + LoRa (RFM95W, 868 MHz) board with OLED, USB-C and Li-ion charging. Redrawn and routed by me from the Heltec WiFi LoRa 32 design","New"),
  P("Embedded GSM_GPS IoT Controller","Embedded GSM_GPS IoT Controller",2,"IoT controller board with GSM and GPS"),
  P("GSM_GPS Embedded Development Board","GSM_GPS Embedded Development Board",2,"Development board with GSM and GPS"),
  P("HC-06 Bluetooth Module","HC-06 BLUETOOTH\u00ae Module",2,"Breakout board for the HC-06 Bluetooth serial module"),
@@ -552,6 +553,7 @@ const IMAGES={
   'multirail PDB':[['3D top','multirail-pdb-3d.webp',true]],
   'A4988 Stepper Motor Driver':[['3D top','a4988-3d.webp',true]],
   'DC Servo Motor Driver':[['3D front','servodriver-3d-front.webp',true],['3D back','servodriver-3d-back.webp',true]],
+  'WI-FI_LORA32':[['3D front','wifilora32-3d-front.webp',true],['3D back','wifilora32-3d-back.webp',true]],
   'USB PD Adapter':[['3D front','usbpd-3d-front.webp',true],['3D back','usbpd-3d-back.webp',true]],
   'tp4056 module':[['3D top','tp4056-3d.webp',true]],
   'VL53L0X Time-of-Flight Distance Sensor':[['3D top','vl53l0x-3d.webp',true]],
