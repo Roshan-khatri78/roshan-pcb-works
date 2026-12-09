@@ -59,6 +59,12 @@ a{color:inherit}
 .hero .wrap>*{pointer-events:auto}
 .eyebrow{font:500 .74rem/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--copper);margin:0 0 14px}
 h1{font:700 clamp(2.2rem,6.4vw,4.4rem)/1.02 var(--display);letter-spacing:-.01em;margin:0 0 20px;max-width:15ch;text-wrap:balance}
+.rot{font:500 clamp(1rem,1.5vw,1.2rem)/1.4 var(--mono);color:var(--silk-dim);margin:-4px 0 16px;min-height:1.5em}
+.rot b{color:var(--copper);font-weight:500;display:inline-block;min-width:1ch}
+.rot b.g{text-shadow:2px 0 rgba(141,255,201,.6),-2px 0 rgba(255,120,80,.5);transform:translateX(1px)}
+.rot::after{content:"";display:inline-block;width:.55em;height:1.05em;margin-left:4px;vertical-align:-.15em;background:var(--pulse);box-shadow:0 0 10px rgba(141,255,201,.7);animation:rotc 1s steps(2,jump-none) infinite}
+@keyframes rotc{50%{opacity:0}}
+html[data-fx="off"] .rot::after{animation:none}
 .lede{max-width:58ch;color:var(--silk-dim);font-size:1.06rem;margin:0 0 28px}
 .lede b{color:var(--silk);font-weight:500}
 .hero-row{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
@@ -249,7 +255,7 @@ h1 .w{display:inline-block;white-space:nowrap}
 h1 .c{display:inline-block;text-align:center}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;position:relative}
 .steps::before,.steps::after{content:"";position:absolute;left:21px;right:calc(20% - 21px);top:20px;height:2px;background:var(--copper-dim);opacity:.4}
-.steps::after{background:var(--pulse);opacity:.9;transform-origin:left;transform:scaleX(var(--p,0));transition:transform .5s ease-out;box-shadow:0 0 10px rgba(141,255,201,.6)}
+.steps::after{background:var(--pulse);opacity:.9;transform-origin:left;transform:scaleX(var(--p,0));transition:transform .1s linear;box-shadow:0 0 10px rgba(141,255,201,.6)}
 .steps li{position:relative;padding-top:60px;counter-increment:st}
 .steps li::before{content:counter(st);position:absolute;top:0;left:0;width:42px;height:42px;border-radius:50%;border:2px solid var(--copper-dim);background:var(--mask);display:grid;place-items:center;
   font:600 .9rem/1 var(--mono);color:var(--silk-dim);transition:border-color .4s,color .4s,box-shadow .4s}
@@ -268,6 +274,17 @@ html[data-fx="off"] .steps::after{transition:none}
 .mark{font:700 clamp(1.3rem,7.2vw,6.1rem)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(217,180,95,.38);
   white-space:nowrap;overflow:hidden;margin:0 0 22px;text-align:center;transition:color .5s,-webkit-text-stroke-color .5s;user-select:none}
 .mark:hover{color:rgba(217,180,95,.09);-webkit-text-stroke-color:rgba(217,180,95,.7)}
+
+/* ---- footer: solid ground, one travelling signal, shimmering wordmark ---- */
+.foot{background:radial-gradient(60% 120% at 50% 0%,rgba(141,255,201,.09),transparent 70%),linear-gradient(180deg,#0a2a20,#061a13);overflow:hidden;padding-top:44px}
+.ftrace{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(217,180,95,.45),transparent)}
+.ftrace i{position:absolute;top:-1px;left:0;width:22%;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--pulse),transparent);box-shadow:0 0 18px rgba(141,255,201,.7);animation:fsweep 5.5s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes fsweep{from{transform:translateX(-100%)}to{transform:translateX(560%)}}
+.mark{background:linear-gradient(100deg,transparent 42%,rgba(141,255,201,.62) 50%,transparent 58%) 100% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:mshine 6s ease-in-out infinite}
+@keyframes mshine{0%,15%{background-position:100% 0}85%,100%{background-position:0 0}}
+.mark:hover{animation-play-state:paused}
+html[data-fx="off"] .ftrace i,html[data-fx="off"] .mark{animation:none}
+@media (prefers-reduced-motion:reduce){.ftrace i,.mark{animation:none}}
 
 /* ---- motion upgrade 2: via grid, reel, reveal, spotlight, progress ---- */
 #via{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -340,6 +357,7 @@ h2 .c{display:inline-block;text-align:center}
       <div class="hero-text">
       <p class="eyebrow">KiCad portfolio · Kathmandu, Nepal</p>
       <h1>PCB designs, from schematic to 3D render.</h1>
+      <p class="rot" aria-label="I design power supplies, motor drivers, radio boards and more">I design <b id="rot" aria-hidden="true">power supplies</b></p>
       <p class="lede">I'm <b>Rudra Khatri</b>, an electronics engineering student. Roshan PCB Works is my collection of boards: power supplies, motor drivers, microcontroller boards and radio circuits, all drawn in KiCad.</p>
       <div class="hero-row">
         <div class="btns">
@@ -445,6 +463,7 @@ h2 .c{display:inline-block;text-align:center}
 </main>
 
 <footer class="foot">
+  <div class="ftrace" aria-hidden="true"><i></i></div>
   <div class="wrap"><div class="mark" aria-hidden="true">Roshan PCB Works</div></div>
   <div class="wrap">
     <span>© 2026 Roshan PCB Works · Rudra Khatri · Kathmandu, Nepal</span>
@@ -1104,21 +1123,36 @@ renderFeatured();initMore();renderShowcase();
       e.classList.add('rv');io.observe(e);
     });
   }
-  /* process line lights up step by step */
+  /* process line slides with your scroll */
   const steps=document.getElementById('steps');
   if(steps){
     const li=[...steps.children];
-    const lit=n=>{li.forEach((x,i)=>x.classList.toggle('on',i<n));steps.style.setProperty('--p',n>=li.length?1:Math.max(0,(n-1+.5)/(li.length-1)).toFixed(3))};
-    const all=()=>lit(li.length);
-    if(!FX||!('IntersectionObserver' in window))all();
-    else{
-      const io=new IntersectionObserver(es=>{
-        if(!es[0].isIntersecting)return;io.disconnect();
-        let n=0;const tick=()=>{if(!FX){all();return}n++;lit(n);if(n<li.length)setTimeout(tick,420)};tick();
-      },{threshold:.35});
-      io.observe(steps);
-    }
-    window.addEventListener('fxchange',()=>{if(!FX)all()});
+    const set=p=>{steps.style.setProperty('--p',p.toFixed(3));li.forEach((x,i)=>x.classList.toggle('on',p>=i/(li.length-1)-.001))};
+    const upd=()=>{
+      if(!FX){set(1);return}
+      const r=steps.getBoundingClientRect(),vert=innerWidth<=760;
+      const span=vert?r.height:Math.min(innerHeight*.5,420);
+      set(Math.max(0,Math.min(1,(innerHeight*.72-r.top)/span)));
+    };
+    let q=0;addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(()=>{q=0;upd()})},{passive:true});
+    addEventListener('resize',upd);window.addEventListener('fxchange',upd);upd();
+  }
+  /* glitchy rotating phrase under the headline */
+  const rot=document.getElementById('rot');
+  if(rot){
+    const P=['power supplies','motor drivers','radio boards','ESP32 boards','sensor boards','USB-C boards','battery chargers'];let ri=0;
+    const pool='0123456789ABCDEF#/<>+=';
+    const go=txt=>{
+      const t0=performance.now(),dur=620;rot.classList.add('g');
+      const f=now=>{
+        if(!FX){rot.textContent=txt;rot.classList.remove('g');return}
+        const k=Math.min(1,(now-t0)/dur);let o='';
+        for(let i=0;i<txt.length;i++)o+=(txt[i]===' '||i<txt.length*k)?txt[i]:pool[(Math.random()*pool.length)|0];
+        rot.textContent=o;
+        if(k<1)requestAnimationFrame(f);else{rot.textContent=txt;rot.classList.remove('g')}
+      };requestAnimationFrame(f);
+    };
+    setInterval(()=>{if(!FX||document.hidden)return;ri=(ri+1)%P.length;go(P[ri])},2600);
   }
 }
 
